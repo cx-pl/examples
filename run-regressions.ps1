@@ -8,13 +8,15 @@ $ErrorActionPreference = 'Stop'
 $examplesRoot = (Resolve-Path $PSScriptRoot).Path
 $cxCorePath = (Resolve-Path $CxCoreDir).Path
 $cases = @(
-    @{ Source = '0. Hello World\HelloWorld.cx'; Module = 'HelloWorld'; Arguments = @('first', 'beta'); Output = 'Hello world!' },
-    @{ Source = '1. Classes\Classes.cx'; Module = 'Classes'; Arguments = @(); Output = '' },
-    @{ Source = '2. Enums and Switch\EnumsAndSwitch.cx'; Module = 'EnumsAndSwitch'; Arguments = @(); Output = 'enum pass' },
-    @{ Source = '3. Arrays and Loops\ArraysAndLoops.cx'; Module = 'ArraysAndLoops'; Arguments = @(); Output = 'arrays pass' },
-    @{ Source = '4. Properties\Properties.cx'; Module = 'Properties'; Arguments = @(); Output = 'properties pass' },
-    @{ Source = '5. Expressions\Expressions.cx'; Module = 'Expressions'; Arguments = @(); Output = 'expressions pass' },
-    @{ Source = '6. Generics\Generics.cx'; Module = 'Generics'; Arguments = @(); Output = 'generics pass' }
+    @{ Source = '00-hello-world\HelloWorld.cx'; Module = 'HelloWorld'; Arguments = @('first', 'beta'); Output = 'Hello world!' },
+    @{ Source = '01-classes\Classes.cx'; Module = 'Classes'; Arguments = @(); Output = '' },
+    @{ Source = '02-enums-and-switch\EnumsAndSwitch.cx'; Module = 'EnumsAndSwitch'; Arguments = @(); Output = 'enum pass' },
+    @{ Source = '03-arrays-and-loops\ArraysAndLoops.cx'; Module = 'ArraysAndLoops'; Arguments = @(); Output = 'arrays pass' },
+    @{ Source = '04-properties\Properties.cx'; Module = 'Properties'; Arguments = @(); Output = 'properties pass' },
+    @{ Source = '05-expressions\Expressions.cx'; Module = 'Expressions'; Arguments = @(); Output = 'expressions pass' },
+    @{ Source = '06-generics\Generics.cx'; Module = 'Generics'; Arguments = @(); Output = 'generics pass' },
+    @{ Source = '11-coroutines\Coroutines.cx'; Module = 'Coroutines'; Arguments = @(); Output = 'coroutines pass' },
+    @{ Source = '12-dependency-injection\DependencyInjection.cx'; Module = 'DependencyInjection'; Arguments = @(); Output = @('unit one: CX DI sample at 09:00 uses repository one', 'repository one disposed', 'unit two: CX DI sample at 09:00 uses repository two', 'repository two disposed') -join "`n" }
 )
 
 $originalPath = $env:PATH

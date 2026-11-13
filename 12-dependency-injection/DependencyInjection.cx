@@ -1,0 +1,100 @@
+import System;
+import System.DependencyInjection;
+
+namespace Examples.DiSample;
+
+public interface IClock {
+    string GetTime();
+}
+
+public interface IAppConfiguration {
+    string ApplicationName { const get; }
+}
+
+public interface IWorkRepository {
+    string UnitName { const get; }
+}
+
+public final class DemoClock : IClock {
+    public string GetTime() {
+        return "09:00";
+    }
+}
+
+public final class DemoConfiguration : IAppConfiguration {
+    private string _applicationName;
+
+    public string ApplicationName { const get { return _applicationName; } }
+
+    public constructor() {
+        _applicationName = "CX DI sample";
+    }
+}
+
+public final class DemoRepository : IWorkRepository, IDisposable {
+    private static uint _nextUnit;
+    private string _unitName;
+
+    public string UnitName { const get { return _unitName; } }
+
+    public constructor() {
+        _nextUnit += 1u;
+        _unitName = _nextUnit == 1u ? "repository one" : "repository two";
+    }
+
+    public void Dispose() {
+        Console.WriteLine(_unitName + " disposed");
+    }
+}
+
+public final class WorkReport {
+    private IClock _clock;
+    private IAppConfiguration _configuration;
+    private IWorkRepository _repository;
+
+    public constructor(
+        IClock clock,
+        IAppConfiguration configuration,
+        IWorkRepository repository) {
+        _clock = clock;
+        _configuration = configuration;
+        _repository = repository;
+    }
+
+    public void Run(string unitName) {
+        Console.WriteLine(unitName + ": " + _configuration.ApplicationName +
+            " at " + _clock.GetTime() + " uses " + _repository.UnitName);
+    }
+}
+
+public int Main() {
+    IServiceCollection services = new ServiceCollection();
+    services.AddSingleton<IClock, DemoClock>();
+    services.AddSingleton<IAppConfiguration, DemoConfiguration>();
+    services.AddScoped<IWorkRepository, DemoRepository>();
+    services.AddTransient<WorkReport>();
+
+    ServiceProvider provider = services.BuildServiceProvider();
+    try {
+        IServiceScope firstScope = provider.CreateScope();
+        try {
+            WorkReport firstReport =
+                firstScope.ServiceProvider.GetRequiredService<WorkReport>();
+            firstReport.Run("unit one");
+        } finally {
+            firstScope.Dispose();
+        }
+
+        IServiceScope secondScope = provider.CreateScope();
+        try {
+            WorkReport secondReport =
+                secondScope.ServiceProvider.GetRequiredService<WorkReport>();
+            secondReport.Run("unit two");
+        } finally {
+            secondScope.Dispose();
+        }
+    } finally {
+        provider.Dispose();
+    }
+    return 0;
+}

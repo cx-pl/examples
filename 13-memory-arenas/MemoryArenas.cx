@@ -1,0 +1,142 @@
+import System;
+import System.Collections;
+import System.Data;
+
+@Serializable
+public final class ArenaRequest {
+    private long _id;
+    private string _customer;
+    private int[] _values;
+
+    @DataRequired
+    public long Id { const get => _id; }
+
+    @DataRequired
+    public string Customer { const get => _customer; }
+
+    @DataRequired
+    public int[] Values { const get => _values; }
+
+    public constructor(long id, string customer, int[] values) {
+        _id = id;
+        _customer = customer;
+        _values = values;
+    }
+}
+
+@Serializable
+public final class ArenaResponse {
+    private long _id;
+    private string _customer;
+    private int _total;
+    private uint _count;
+
+    @DataRequired
+    public long Id { const get => _id; }
+
+    @DataRequired
+    public string Customer { const get => _customer; }
+
+    @DataRequired
+    public int Total { const get => _total; }
+
+    @DataRequired
+    public uint Count { const get => _count; }
+
+    public constructor(long id, string customer, int total, uint count) {
+        _id = id;
+        _customer = customer;
+        _total = total;
+        _count = count;
+    }
+}
+
+public final class FrameEntity {
+    public int X;
+    public int Y;
+
+    public constructor(int x, int y) {
+        X = x;
+        Y = y;
+    }
+}
+
+public struct FramePoint {
+    public int X;
+    public int Y;
+
+    public constructor(int x, int y) {
+        X = x;
+        Y = y;
+    }
+}
+
+public static class MemoryArenaExample {
+    public static string ProcessRequest(string json, MemoryArena arena) {
+        string responseJson = null;
+        arena.Run(() => {
+            ArenaRequest request = ArenaRequestJsonCodec.Deserialize(json);
+            int total = 0;
+            for (uint index = 0u; index < request.Values.Length; index += 1u) {
+                total += request.Values[index];
+            }
+            ArenaResponse response = new ArenaResponse(
+                request.Id, request.Customer, total, request.Values.Length);
+
+            // The serialized response crosses the arena boundary. Allocate it
+            // durably while request DTOs and intermediate work stay temporary.
+            Memory.WithDurable(() => {
+                responseJson = ArenaResponseJsonCodec.Serialize(response);
+            });
+        });
+        return responseJson;
+    }
+
+    public static int RenderFrame(
+        MemoryArena arena, Array<FrameEntity> world, int frameNumber) {
+        int checksum = 0;
+        arena.Run(() => {
+            Array<FramePoint> projected = new Array<FramePoint>(world.Length);
+            for (uint index = 0u; index < world.Length; index += 1u) {
+                FrameEntity entity = world.Get(index);
+                FramePoint point = new FramePoint(
+                    entity.X + frameNumber, entity.Y);
+                projected.Set(index, point);
+                FramePoint stored = projected.Get(index);
+                checksum += stored.X + stored.Y;
+            }
+        });
+        return checksum;
+    }
+}
+
+public int Main() {
+    // The world and entities outlive every frame scratch generation.
+    Array<FrameEntity> world = new Array<FrameEntity>(2u);
+    world.Set(0u, new FrameEntity(10, 2));
+    world.Set(1u, new FrameEntity(20, 3));
+
+    MemoryArena arena = new MemoryArena(4096u);
+    try {
+        string response = MemoryArenaExample.ProcessRequest(
+            "{\"Id\":17,\"Customer\":\"Ada\",\"Values\":[4,7,11]}",
+            arena);
+        ArenaResponse decoded = ArenaResponseJsonCodec.Deserialize(response);
+        if (decoded.Id != 17L || decoded.Customer != "Ada" ||
+            decoded.Total != 22 || decoded.Count != 3u) return 1;
+
+        int firstFrame = MemoryArenaExample.RenderFrame(arena, world, 1);
+        int secondFrame = MemoryArenaExample.RenderFrame(arena, world, 2);
+        if (firstFrame != 37 || secondFrame != 39 ||
+            world.Get(0u).X != 10 || world.Get(1u).Y != 3) return 2;
+
+        Console.WriteLine(response);
+        StringBuilder frameOutput = new StringBuilder();
+        frameOutput.Append("Frame checksums: ").Append(firstFrame)
+            .Append(", ").Append(secondFrame);
+        Console.WriteLine(frameOutput.ToString());
+        return 0;
+    } finally {
+        arena.Dispose();
+    }
+}

@@ -1,0 +1,14 @@
+import System;
+import System.Threading.Tasks;
+
+namespace Examples.Coroutines;
+
+public int Main() {
+    Task delay = Task.Delay(100u);
+    if (delay.IsCompleted) return 1;
+    TaskScheduler.RunUntil(delay);
+    delay.GetResult();
+
+    Console.WriteLine("coroutines pass");
+    return 0;
+}

@@ -1,0 +1,9 @@
+name: MemoryArenas
+type: Executable
+project_references:
+- ../../cxcore/src/cxcore.cxproj
+- ../../cxdata/src/cxdata.cxproj
+generators:
+- id: cxdata-json
+  executable: '../../cxdata-json-generator/src/.bin/Release/CxDataJsonGenerator.exe'
+  timeout_seconds: 180
