@@ -73,7 +73,7 @@ public struct FramePoint {
 
 public static class MemoryArenaExample {
     public static string ProcessRequest(string json, MemoryArena arena) {
-        string responseJson = null;
+        string? responseJson = null;
         arena.Run(() => {
             ArenaRequest request = ArenaRequestJsonCodec.Deserialize(json);
             int total = 0;
@@ -89,19 +89,18 @@ public static class MemoryArenaExample {
                 responseJson = ArenaResponseJsonCodec.Serialize(response);
             });
         });
-        return responseJson;
+        return responseJson.Value;
     }
 
     public static int RenderFrame(
         MemoryArena arena, Array<FrameEntity> world, int frameNumber) {
         int checksum = 0;
         arena.Run(() => {
-            Array<FramePoint> projected = new Array<FramePoint>(world.Length);
-            for (uint index = 0u; index < world.Length; index += 1u) {
+            Array<FramePoint> projected = new FramePoint[world.Length](index => {
                 FrameEntity entity = world.Get(index);
-                FramePoint point = new FramePoint(
-                    entity.X + frameNumber, entity.Y);
-                projected.Set(index, point);
+                return new FramePoint(entity.X + frameNumber, entity.Y);
+            });
+            for (uint index = 0u; index < world.Length; index += 1u) {
                 FramePoint stored = projected.Get(index);
                 checksum += stored.X + stored.Y;
             }
@@ -112,9 +111,8 @@ public static class MemoryArenaExample {
 
 public int Main() {
     // The world and entities outlive every frame scratch generation.
-    Array<FrameEntity> world = new Array<FrameEntity>(2u);
-    world.Set(0u, new FrameEntity(10, 2));
-    world.Set(1u, new FrameEntity(20, 3));
+    Array<FrameEntity> world = new FrameEntity[2u](index =>
+        index == 0u ? new FrameEntity(10, 2) : new FrameEntity(20, 3));
 
     MemoryArena arena = new MemoryArena(4096u);
     try {

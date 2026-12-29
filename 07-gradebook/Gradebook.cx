@@ -35,11 +35,11 @@ public class GradeBook {
 }
 
 public class GradeBookSession {
-    public static GradeBook Current;
+    public static GradeBook? Current;
 }
 
 public int Main() {
-    int[] scores = new int[5];
+    int[] scores = new int[5u](index => 0);
     scores[0] = 72;
     scores[1] = 96;
     scores[2] = 58;
@@ -48,8 +48,8 @@ public int Main() {
 
     GradeBook report = new GradeBook(scores, 5);
     GradeBookSession.Current = report;
-    int[] allocationPressure = new int[300000];
-    GradeBook retained = GradeBookSession.Current;
+    int[] allocationPressure = new int[300000u](index => 0);
+    GradeBook retained = GradeBookSession.Current.Value;
     if (report.Average() != 82) return 1;
     if (report.PassedCount() != 4) return 2;
     if (report.Highest() != 100) return 3;

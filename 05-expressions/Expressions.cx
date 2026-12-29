@@ -7,7 +7,7 @@ public class ExpressionExamples {
         return arithmetic > flags ? arithmetic : flags;
     }
 
-    public static string DisplayName(string preferredName, string fallbackName) {
+    public static string DisplayName(string? preferredName, string fallbackName) {
         return preferredName ?? fallbackName;
     }
 }

@@ -20,7 +20,7 @@ public struct Pos2d {
         Y = y;
     }
 
-    public override const string ToString() const {
+    public const string ToString() const {
         return "position";
     }
 }

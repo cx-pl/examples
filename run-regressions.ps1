@@ -16,7 +16,7 @@ $cases = @(
     @{ Source = '05-expressions\Expressions.cx'; Module = 'Expressions'; Arguments = @(); Output = 'expressions pass' },
     @{ Source = '06-generics\Generics.cx'; Module = 'Generics'; Arguments = @(); Output = 'generics pass' },
     @{ Source = '11-coroutines\Coroutines.cx'; Module = 'Coroutines'; Arguments = @(); Output = 'coroutines pass' },
-    @{ Source = '12-dependency-injection\DependencyInjection.cx'; Module = 'DependencyInjection'; Arguments = @(); Output = @('unit one: CX DI sample at 09:00 uses repository one', 'repository one disposed', 'unit two: CX DI sample at 09:00 uses repository two', 'repository two disposed') -join "`n" }
+    @{ Source = '12-dependency-injection\DependencyInjection.cxproj'; Module = 'DependencyInjection'; Arguments = @(); Output = @('unit one: CX DI sample at 09:00 uses repository one', 'repository one disposed', 'unit two: CX DI sample at 09:00 uses repository two', 'repository two disposed') -join "`n" }
 )
 
 $originalPath = $env:PATH
@@ -49,7 +49,9 @@ try {
         }
 
         $programArguments = @($case.Arguments)
-        $actualOutput = (& $executable.FullName @programArguments | ForEach-Object { "$_" }) -join "`n"
+        $actualOutput = (& $executable.FullName @programArguments |
+            ForEach-Object { "$_" } |
+            Where-Object { $_ -ne '' }) -join "`n"
         $exitCode = $LASTEXITCODE
         if ($exitCode -ne 0 -or $actualOutput.Trim() -ne $case.Output) {
             throw "$($case.Module) failed: exit=$exitCode output='$($actualOutput.Trim())'."
